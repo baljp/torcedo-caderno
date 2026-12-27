@@ -37,9 +37,9 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-  "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+  "three": "./lib/three.module.js",
+  "three/addons/": "./lib/addons/",
+  "cannon-es": "./lib/cannon-es.js"
 } }
 </script>
 <style>
@@ -210,7 +210,28 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
   #btnAction { right: 132px; bottom: max(24px, env(safe-area-inset-bottom)); width: 80px; height: 80px; background: linear-gradient(160deg, #ff8a65, #d84315); }
   #btnSwap { right: 40px; bottom: calc(max(30px, env(safe-area-inset-bottom)) + 110px); width: 64px; height: 64px; background: linear-gradient(160deg, #ab47bc, #6a1b9a); }
   #btnSwap .ico { font-size: 24px; }
+  /* estrela da SUPER BAGUNÇA: enche como um relógio e brilha quando está pronta */
+  #btnSuper { --k: 0; right: 132px; bottom: calc(max(24px, env(safe-area-inset-bottom)) + 168px); width: 62px; height: 62px; border-color: transparent;
+    background: radial-gradient(circle, #4a148c 0 57%, transparent 58%), conic-gradient(#ffeb3b calc(var(--k) * 1%), rgba(255,255,255,.25) 0); filter: saturate(.7); }
+  #btnSuper .ico { font-size: 26px; opacity: .55; } #btnSuper .lbl { font-size: 10px; }
+  #btnSuper.full { filter: none; animation: superglow .8s infinite alternate; background: radial-gradient(circle, #ff4081 0, #7c4dff 57%, transparent 58%), conic-gradient(#ff1744, #ffea00, #00e676, #2979ff, #d500f9, #ff1744); }
+  #btnSuper.full .ico { opacity: 1; }
+  @keyframes superglow { from { box-shadow: 0 6px 0 rgba(0,0,0,.3), 0 0 8px #ffeb3b; transform: scale(1); } to { box-shadow: 0 6px 0 rgba(0,0,0,.3), 0 0 30px #ffeb3b; transform: scale(1.12); } }
+  body.lefty #btnSuper { right: auto; left: 132px; }
   body.desktop #touch .tbtn, body.desktop #joyhint { display: none; }
+  body.desktop #touch #btnSuper { display: grid; right: 24px; bottom: 24px; width: 76px; height: 76px; }
+  body.desktop #zoombox { bottom: 24px; right: 118px; flex-direction: row; }
+  body.desktop #say { bottom: 44px; }
+  /* ---------- guarda-roupa ---------- */
+  #wd-top { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  #wd-canvas { width: min(240px, 60vw); height: min(260px, 32vh); border-radius: 22px; background: radial-gradient(circle at 50% 40%, #fff6c9, #ffd1f0 55%, #b9a6ff); touch-action: none; }
+  #wd-who { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 300px; }
+  #wd-who button { font: inherit; font-weight: 800; font-size: 15px; border: 0; border-radius: 12px; padding: 8px 12px; background: #ede7f6; color: #4527a0; cursor: pointer; }
+  #wd-who button.on { background: #7c4dff; color: #fff; }
+  #wd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-top: 12px; }
+  .hat { font: inherit; border: 3px solid transparent; border-radius: 16px; background: #ede7f6; color: #2a1650; padding: 6px 4px; cursor: pointer; display: grid; justify-items: center; line-height: 1.1; }
+  .hat i { font-style: normal; font-size: 32px; } .hat b { font-size: 13px; } .hat small { font-size: 12px; font-weight: 800; color: #ad6800; }
+  .hat.on { border-color: #ff4081; background: #fff; } .hat.lock { opacity: .6; }
   :root { --tbs: 1; --tbo: 1; }
   #touch .tbtn { zoom: var(--tbs); opacity: var(--tbo); }
   #zoombox { opacity: max(.55, var(--tbo)); }
@@ -249,7 +270,7 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
     #herobadge span { font-size: 12px; padding: 2px 7px; }
     #herobadge:not([style*="none"]) + #missions { top: calc(max(10px, env(safe-area-inset-top)) + 100px); }
     #missions { right: 8px; width: min(260px, 62vw); }
-    #say { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 196px); font-size: 15px; max-width: 88vw; }
+    #say { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 262px); font-size: 15px; max-width: 66vw; padding: 8px 14px; }
     #airbar { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 152px); }
   }
   /* celular deitado: zoom no meio da lateral, fala e barras sem se encavalar */
@@ -260,6 +281,7 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
     #airbar { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 152px); }
   }
   @media (max-height: 520px) and (pointer: coarse) {
+    body:not(.lefty) #missions:not(.collapsed) { right: 208px; width: 236px; } #missions .m { font-size: 12px; margin-top: 4px; }
     #zoombox, body.lefty #zoombox { flex-direction: row; top: auto; bottom: max(10px, env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); }
   }
   @media (max-height: 520px) and (pointer: fine) { #zoombox { bottom: 70px; flex-direction: row; } }
@@ -338,6 +360,7 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
   <div id="joyhint">◀ arraste aqui para andar</div>
   <div class="tbtn" id="btnSwap"><span class="ico">🔄</span><span class="lbl">Trocar</span></div>
   <div class="tbtn" id="btnCall" style="display:none"><span class="ico">📣</span><span class="lbl">Chamar</span></div>
+  <div class="tbtn" id="btnSuper" title="Super Bagunça"><span class="ico">⭐</span></div>
   <div class="tbtn" id="btnRoll"><span class="ico">🌀</span><span class="lbl">Rolar</span></div>
   <div id="chargebar"><i></i></div>
   <div class="tbtn" id="btnAction"><span class="ico">👢</span><span class="lbl">Soprar</span></div>
@@ -372,6 +395,7 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
     <div class="row">
       <button class="btn blue small" id="m-album">🃏 Álbum</button>
       <button class="btn small" id="m-achs">🏆 Conquistas</button>
+      <button class="btn purple small" id="m-hats">🎩 Guarda-roupa</button>
       <button class="btn green small" id="m-free">🎪 Bagunça Livre</button>
       <button class="btn gray small toggle" id="m-easy">🐣 Modo fácil</button>
     </div>
@@ -415,12 +439,24 @@ document.addEventListener('keydown',function(e){var k=(e.key||'').toLowerCase();
   </div>
 </div>
 
+<!-- Guarda-roupa -->
+<div class="screen dim hidden" id="wardrobe">
+  <div class="card wide">
+    <h2>🎩 Guarda-roupa</h2>
+    <p><b id="wd-stars"></b> · ganhe estrelas nas fases para liberar chapéus!</p>
+    <div id="wd-top"><canvas id="wd-canvas"></canvas><div id="wd-who"></div></div>
+    <div id="wd-grid"></div>
+    <div class="row"><button class="btn gray" id="wd-back" data-back>⬅ Voltar</button></div>
+  </div>
+</div>
+
 <!-- Extras -->
 <div class="screen dim hidden" id="extras">
   <div class="card">
     <h2>🎁 Extras</h2>
     <div class="row"><button class="btn blue" id="ex-album">🃏 Álbum de figurinhas</button></div>
     <div class="row"><button class="btn" id="ex-achs">🏆 Conquistas</button></div>
+    <div class="row"><button class="btn purple" id="ex-hats">🎩 Guarda-roupa</button></div>
     <div class="row"><button class="btn green" id="ex-free">🎪 Bagunça Livre</button></div>
     <div class="row"><button class="btn gray" id="ex-back" data-back>⬅ Voltar</button></div>
   </div>
